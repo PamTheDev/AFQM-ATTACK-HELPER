@@ -9,6 +9,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const sandbox = {};
 Object.assign(sandbox, {
+string_pos:(s,v)=>v.indexOf(s)+1, string_replace_all:(s,a,b)=>s.replaceAll(a,b), string_trim:s=>s.trim(), string_lower:s=>s.toLowerCase(), chr:String.fromCharCode,
 global: { current_attack_data: { name: 'context_test', sprite: 'test' }, current_timeline_frame: 0 },
 buffer_fixed: 0, buffer_text: 0, noone: -1,
 "array_length":a=>a.length,
@@ -48,7 +49,7 @@ buffer_fixed: 0, buffer_text: 0, noone: -1,
 method_get_self: () => undefined
 });
 vm.createContext(sandbox);
-const transform = s => s.replaceAll('[$ ', '[').replace(/with \(obj_timeline\) \{[^}]*\}/g, '');
+const transform = s => s.replace(/ or /g, " || ").replace(/if \(variable_struct_exists\(phase, "extend"\)\) && phase.extend/g, "if (variable_struct_exists(phase, \"extend\") && phase.extend)").replaceAll('[$ ', '[').replace(/with \(obj_timeline\) \{[^}]*\}/g, '');
 const source = p => fs.readFileSync(path.join(root, p), 'utf8');
 for (const p of [
 'scripts/context_menu_tools/context_menu_tools.gml',

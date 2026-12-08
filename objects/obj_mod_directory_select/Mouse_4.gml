@@ -4,7 +4,7 @@ var selected_folder = get_directory("Select the mod folder");
 
 if (selected_folder != "")
 {
-    global.mod_root = scr_normalize_folder_path(selected_folder);
+    global.mod_root = scr_get_mod_root_from_path(selected_folder);
 
     global.quick_load_last_mod_cache = false;
     global.use_cached_sprite_folders = false;

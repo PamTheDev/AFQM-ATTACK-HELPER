@@ -67,7 +67,7 @@ function scr_collect_attack_gmls(_folder)
 
         var found_name = string_lower(scr_get_path_folder_name(found_path));
 
-        if (scr_starts_with(found_name, "gml_globalscript_") && scr_ends_with(found_name, ".gml"))
+        if (scr_ends_with(found_name, ".gml") && (scr_starts_with(found_name, "gml_globalscript_") || scr_get_mod_format(_folder) == "Workshop"))
         {
             array_push(results, found_path);
         }
@@ -162,10 +162,10 @@ function scr_is_attack_gml(_gml_path)
     var compact_prefix = string_replace_all(prefix, " ", "");
     compact_prefix = string_replace_all(compact_prefix, chr(9), "");
 
-    var has_common_prefix =
-        function_pos > 0 &&
-        function_pos <= 2 &&
-        string_pos("{varrun=true;", compact_prefix) > 0;
+    var workshop_body = scr_get_mod_format(filename_path(_gml_path)) == "Workshop";
+    var has_common_prefix = workshop_body
+        ? string_pos("varrun=true;", compact_prefix) > 0
+        : function_pos > 0 && function_pos <= 2 && string_pos("{varrun=true;", compact_prefix) > 0;
 
     var has_attack_state =
         string_pos("attack_phase", header) > 0 &&
@@ -183,7 +183,9 @@ function scr_get_attack_key_from_gml_path(_gml_path)
     var prefix = "gml_globalscript_";
     var suffix = ".gml";
 
-    if (!scr_starts_with(lower_name, prefix) || !scr_ends_with(lower_name, suffix))
+    if (!scr_starts_with(lower_name, prefix)) prefix = "";
+
+    if (!scr_ends_with(lower_name, suffix))
     {
         return "";
     }

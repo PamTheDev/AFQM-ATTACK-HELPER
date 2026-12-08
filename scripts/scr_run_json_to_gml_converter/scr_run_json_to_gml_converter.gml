@@ -1,5 +1,6 @@
-function scr_run_json_to_gml_converter(_json_path, _gml_path, _export_format = "Workshop")
+function scr_run_json_to_gml_converter(_json_path, _gml_path, _export_format = "")
 {
+    if (_export_format == "") _export_format = scr_get_mod_format(filename_path(_gml_path));
     if (_export_format != "UMT" && _export_format != "Workshop") return false;
     var converter_path = working_directory + "tools/JsonToGmlConverter.exe";
 

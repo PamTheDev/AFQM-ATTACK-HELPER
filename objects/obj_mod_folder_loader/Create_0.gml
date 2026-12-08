@@ -118,7 +118,9 @@ if (!variable_global_exists("mod_root"))
     exit;
 }
 
-mod_root = scr_normalize_folder_path(global.mod_root);
+mod_root = scr_get_mod_root_from_path(global.mod_root);
+global.mod_root = mod_root;
+global.mod_format = scr_get_mod_format(mod_root);
 
 loader_state = "find_sprite_root";
 load_text = "Starting full mod scan...";

@@ -68,6 +68,7 @@ function scr_load_last_mod_cache_into_globals()
     }
 
     global.mod_root = mod_root;
+    global.mod_format = scr_get_mod_format(mod_root);
     global.sprite_root = sprite_root;
     global.sprite_folders = [];
     global.sprite_folder_count = 0;
@@ -97,8 +98,8 @@ function scr_load_last_mod_cache_into_globals()
         }
 
         var attack_name = scr_get_attack_key_from_gml_path(gml_path);
-        var folder_name = "spr_" + attack_name;
-        var folder_path = scr_normalize_folder_path(sprite_root + folder_name);
+        var folder_name = scr_get_attack_sprite_name(gml_path);
+        var folder_path = scr_resolve_attack_sprite_folder(gml_path, folder_name, sprite_root);
 
         if (attack_name == "")
         {

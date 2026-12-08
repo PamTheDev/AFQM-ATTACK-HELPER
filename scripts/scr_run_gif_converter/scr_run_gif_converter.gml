@@ -34,11 +34,7 @@ function scr_run_gif_converter(_gif_path, _sprite_root)
     show_debug_message("GIF converter log:");
     show_debug_message(log_path);
 
-    if (!file_exists(converter_path))
-    {
-        show_debug_message("ERROR: GIF converter exe not found.");
-        return false;
-    }
+    // Conversion runs in GML below; no external GIFtoFolders executable is required.
 
     if (!file_exists(_gif_path))
     {

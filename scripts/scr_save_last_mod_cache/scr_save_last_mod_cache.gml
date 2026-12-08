@@ -4,7 +4,8 @@ function scr_save_last_mod_cache(_mod_root, _sprite_root, _sprite_folders)
     _sprite_root = scr_normalize_folder_path(_sprite_root);
 
     var cache = {
-        version: 2,
+        version: 3,
+        mod_format: scr_get_mod_format(_mod_root),
         mod_root: _mod_root,
         sprite_root: _sprite_root,
         folders: []

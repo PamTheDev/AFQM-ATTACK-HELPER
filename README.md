@@ -36,9 +36,9 @@ Below is a list of keybinds featured in the program:
 
 To export the current attack, use the Save button in the editor. Undo and Redo are also available through the editor's context menus.
 
-Save offers **UMT** and **Workshop** export formats. UMT converts engine enum references to `UnknownEnum.Value_#` (negative values use `Value_m#`) and adds a sorted definition of the values used at the bottom of the script. Workshop retains named engine enums and converts imported `UnknownEnum` references to numeric values without adding a placeholder enum definition. Cancel closes the format chooser without saving.
+Save detects the selected mod format automatically. Workshop roots have `mod.json`; UMT components have `manifest.toml`, and UMT packs can contain several components. Legacy Scripts/Sprites folders use UMT. UMT writes a full function declaration with `UnknownEnum.Value_#` values and their enum definition. Workshop writes a function body with named engine enums or numeric imported enum values. Saving keeps the selected script path and filename.
 
-The standalone converter accepts `JsonToGmlConverter.exe <input_json_path> <output_gml_path> [UMT|Workshop]`. Omitting the format uses Workshop, including when initially creating a new attack. Enum conversion uses the engine values in the attack helper's enum catalog; custom enum definitions are outside this catalog.
+The standalone converter accepts `JsonToGmlConverter.exe <input_json_path> <output_gml_path> [UMT|Workshop]`. Omitting the CLI format uses Workshop. The editor passes the detected format, including when creating a new attack. Enum conversion uses the engine values in the attack helper's enum catalog; custom enum definitions are outside this catalog.
 
 ## Mod Folder Select Menu
 <img width="1367" height="767" alt="image" src="https://github.com/user-attachments/assets/7398f857-fa38-4ce9-a240-589270fc5bf2" />
@@ -132,10 +132,10 @@ Frame numbers start at 0, so animation frame 0 is the first image in the sprite 
 ## Saving and Exporting
 The editor saves its timeline changes to an intermediate JSON file. To write those changes back to the attack's GML script, click the Save button. Saving the editor's JSON and exporting the GML are separate steps, so make sure to export before testing the updated attack in the game.
 
-Exporting writes to the selected attack script. Since this program is still in alpha, keep a copy of your mod before exporting and check the resulting attack in-game.
+Exporting writes to the selected attack script. Workshop scripts contain function bodies; UMT scripts contain function declarations. Sprite lookup uses the script's declared animation (`anim_sprite` or `anim_set`) and searches nested sprite folders. Sprite previews honor `sprite.json` origins. Quick load restores the resolved sprite paths and re-detects the format. New Workshop attacks use the selected character's scripts folder and register their name in that character's JSON scripts list, keeping a `.bak` of that data file. Since this program is still in alpha, keep a copy of your mod before exporting and check the resulting attack in-game.
 
 ## Getting Started
-1. Put your attack scripts and sprites in the mod folder structure described above.
+1. Use a Workshop mod root (`mod.json`, `scripts/characters/<character>/`, `sprites/characters/<character>/`, `data/characters/`) or a UMT component/pack (`manifest.toml`, `Code/gml_GlobalScript_*.gml`, `Sprites/`). Legacy Scripts/Sprites folders also work.
 2. Select the root mod folder from the Mod Folder Select Menu and wait for it to finish loading.
 3. Select an attack and press Edit, or use New Attack to create one and attach its animation.
 4. Move the playhead to the frame you want to edit, then add or select the animation keys, hitboxes, and flags you need.
@@ -145,5 +145,5 @@ Exporting writes to the selected attack script. Since this program is still in a
 ## Common Issues
 - A new attack or GIF does not appear after Quick loading: Select the mod folder again through the regular folder select option. Quick loading uses the previous cache and does not scan for new files.
 - An animation does not load correctly: Check that it has its own sprite folder and that its PNG frames use one of the naming conventions described above, starting at frame 0.
-- An attack does not appear in the select menu: Check that its GML file is in the Scripts folder and is recognized as an attack script. The program does not list every GML script as an attack.
+- An attack does not appear in the select menu: Check that its GML file is inside the Workshop scripts tree or uses the UMT gml_GlobalScript_ filename, and is recognized as an attack script. The program does not list every GML script as an attack.
 - Changes do not appear in-game: Make sure you exported with the Save button and are testing the updated GML script.

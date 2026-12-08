@@ -12,7 +12,7 @@ function scr_find_related_attack_gml_recursive(_folder, _attack_name, _sprite_fo
     // 1. Search this folder for matching GML files
     
 
-    var file_mask = _folder + "gml_GlobalScript_*.gml";
+    var file_mask = _folder + "*.gml";
 
     var found_file = file_find_first(file_mask, 0);
 
@@ -29,12 +29,12 @@ function scr_find_related_attack_gml_recursive(_folder, _attack_name, _sprite_fo
         var found_name = scr_get_path_folder_name(found_path);
         var lower_found_name = string_lower(found_name);
 
-        var starts_correctly = scr_starts_with(lower_found_name, "gml_globalscript_");
+        var starts_correctly = scr_starts_with(lower_found_name, "gml_globalscript_") || scr_get_mod_format(_folder) == "Workshop";
         var ends_correctly = scr_ends_with(lower_found_name, ".gml");
 
         var exact_match =
             lower_found_name == exact_name_1 ||
-            lower_found_name == exact_name_2;
+            lower_found_name == exact_name_2 || lower_found_name == lower_attack_name + ".gml";
 
         var flexible_match =
             string_pos(lower_attack_name, lower_found_name) > 0 ||

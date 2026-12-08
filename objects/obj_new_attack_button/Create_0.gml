@@ -314,15 +314,13 @@ create_new_attack = function()
     }
 
     var json_path = json_dir + selected_folder_name + ".json";
-    var mod_root = scr_normalize_folder_path(global.mod_root);
-    var scripts_dir = mod_root + "scripts/";
-
-    if (!directory_exists(scripts_dir) && directory_exists(mod_root + "Scripts/"))
+    var gml_path = scr_new_attack_path(selected_folder_path, attack_name);
+    if (gml_path == "")
     {
-        scripts_dir = mod_root + "Scripts/";
+        status_text = "Select a sprite inside this Workshop mod's sprites folder.";
+        status_is_error = true;
+        return false;
     }
-
-    var gml_path = scripts_dir + "gml_GlobalScript_" + attack_name + ".gml";
 
     global.selected_sprite_folder_name = selected_folder_name;
     global.selected_sprite_folder_path = selected_folder_path;
@@ -344,7 +342,13 @@ create_new_attack = function()
 
     // Materialize the initial GML immediately; later edits continue to use the
     // editor's normal Save button and this same destination path.
-    scr_run_json_to_gml_converter(json_path, gml_path);
+    if (!scr_register_workshop_attack(gml_path))
+    {
+        status_text = "Could not register the attack in its character data JSON.";
+        status_is_error = true;
+        return false;
+    }
+    if (!scr_run_json_to_gml_converter(json_path, gml_path, scr_get_mod_format(filename_path(gml_path)))) return false;
 
     close_new_attack_window();
     room_goto(main_app);

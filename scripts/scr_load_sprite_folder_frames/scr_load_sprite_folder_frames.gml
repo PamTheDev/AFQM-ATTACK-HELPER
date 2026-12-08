@@ -38,6 +38,15 @@ function scr_load_sprite_folder_frames(_folder_path, _sprite_folder_name)
         return false;
     }
 
+    var origin = undefined;
+    if (file_exists(_folder_path + "sprite.json"))
+    {
+        var metadata_file = file_text_open_read(_folder_path + "sprite.json");
+        var metadata_text = "";
+        while (!file_text_eof(metadata_file)) metadata_text += file_text_readln(metadata_file);
+        file_text_close(metadata_file);
+        try { origin = json_parse(metadata_text); } catch (metadata_error) { origin = undefined; }
+    }
     var index = 0;
 
     while (true)
@@ -67,7 +76,14 @@ function scr_load_sprite_folder_frames(_folder_path, _sprite_folder_name)
             var sw = sprite_get_width(spr);
             var sh = sprite_get_height(spr);
 
-            sprite_set_offset(spr, sw * 0.5, sh * 0.5);
+            var ox = sw * 0.5;
+            var oy = sh * 0.5;
+            if (is_struct(origin))
+            {
+                if (variable_struct_exists(origin, "x_origin") && is_real(origin.x_origin)) ox = origin.x_origin;
+                if (variable_struct_exists(origin, "y_origin") && is_real(origin.y_origin)) oy = origin.y_origin;
+            }
+            sprite_set_offset(spr, ox, oy);
 
             array_push(global.loaded_frame_sprites, spr);
         }

@@ -38,9 +38,7 @@ if (loader_state == "find_sprite_root")
     show_debug_message("Sprite root found:");
     show_debug_message(sprite_root);
 
-	png_files = scr_collect_sprite_png(sprite_root);
-    gif_files = scr_collect_sprite_gifs(sprite_root);
-	image_files = array_concat(gif_files, png_files);
+	image_files = global.mod_format == "Workshop" ? [] : scr_collect_mod_images(sprite_root);
     gif_index = 0;
     gif_conversion_started = false;
     gif_wait_frames = 0;
@@ -83,7 +81,7 @@ if (loader_state == "convert_gifs")
     }
 
     var gif_path = image_files[gif_index];
-    var done_path = scr_get_gif_conversion_done_path(gif_path, sprite_root);
+    var done_path = scr_get_gif_conversion_done_path(gif_path, filename_path(gif_path));
 
     load_text = "Converting GIF " + string(gif_index + 1) + " / " + string(gif_total);
     load_progress = 0.05 + 0.30 * (gif_index / gif_total);
@@ -101,7 +99,7 @@ if (loader_state == "convert_gifs")
             file_delete(done_path);
         }
 
-        var started = scr_run_gif_converter(gif_path, sprite_root);
+        var started = scr_run_gif_converter(gif_path, filename_path(gif_path));
 
         if (started)
         {
@@ -173,7 +171,7 @@ if (loader_state == "start_attack_scan")
     load_text = "Finding attack scripts...";
     load_progress = 0.35;
 
-    attack_gml_files = scr_collect_attack_gmls(mod_root);
+    attack_gml_files = scr_collect_attack_gmls(global.mod_format == "Workshop" ? mod_root + "scripts/" : mod_root);
     valid_index = 0;
 
     show_debug_message("GlobalScript GML files found:");
@@ -195,7 +193,7 @@ if (loader_state == "check_attack_gml")
 
     if (total_found <= 0)
     {
-        load_error = "No GlobalScript GML files were found.";
+        load_error = "No attack GML files were found.";
         loader_state = "error";
         exit;
     }
@@ -212,8 +210,8 @@ if (loader_state == "check_attack_gml")
         if (scr_is_attack_gml(related_gml_path))
         {
             var attack_name = scr_get_attack_key_from_gml_path(related_gml_path);
-            var folder_name = "spr_" + attack_name;
-            var folder_path = scr_normalize_folder_path(sprite_root + folder_name);
+            var folder_name = scr_get_attack_sprite_name(related_gml_path);
+            var folder_path = scr_resolve_attack_sprite_folder(related_gml_path, folder_name, sprite_root);
 
             if (attack_name != "")
             {
