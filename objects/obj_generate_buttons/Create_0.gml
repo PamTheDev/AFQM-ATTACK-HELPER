@@ -43,12 +43,12 @@ done_timer = 30;
 
 // Button layout
 button_start_x = 64;
-button_start_y = 56;
+button_start_y = 70;
 button_w = 230;
 button_h = 40;
 button_gap_x = 8;
 button_gap_y = 8;
-buttons_per_column = 14;
+buttons_per_column = 13;
 
 
 

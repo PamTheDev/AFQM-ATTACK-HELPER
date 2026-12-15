@@ -1,3 +1,12 @@
+var mx = device_mouse_x_to_gui(0);
+var my = device_mouse_y_to_gui(0);
+
+var button_hover = point_in_rectangle(mx, my, x, y, x + button_w, y + global.default_button_h);
+draw_set_color(button_hover ? make_color_rgb(76, 79, 90) : make_color_rgb(55, 58, 67));
+draw_roundrect(x, y, x + button_w, y + global.default_button_h, false);
+draw_set_color(make_color_rgb(104, 108, 121));
+draw_roundrect(x, y, x + button_w, y + global.default_button_h, true);
+
 if (!window_open)
 {
     exit;
@@ -5,8 +14,6 @@ if (!window_open)
 
 var gui_w = display_get_gui_width();
 var gui_h = display_get_gui_height();
-var mx = device_mouse_x_to_gui(0);
-var my = device_mouse_y_to_gui(0);
 
 // Dim the room behind the modal.
 draw_set_alpha(0.72);

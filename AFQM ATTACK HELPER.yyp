@@ -388,6 +388,7 @@
     {"id":{"name":"obj_add_frame","path":"objects/obj_add_frame/obj_add_frame.yy",},},
     {"id":{"name":"obj_add_hitbox","path":"objects/obj_add_hitbox/obj_add_hitbox.yy",},},
     {"id":{"name":"obj_back_button","path":"objects/obj_back_button/obj_back_button.yy",},},
+    {"id":{"name":"obj_background","path":"objects/obj_background/obj_background.yy",},},
     {"id":{"name":"obj_context_menu","path":"objects/obj_context_menu/obj_context_menu.yy",},},
     {"id":{"name":"obj_edit_button","path":"objects/obj_edit_button/obj_edit_button.yy",},},
     {"id":{"name":"obj_generate_buttons","path":"objects/obj_generate_buttons/obj_generate_buttons.yy",},},

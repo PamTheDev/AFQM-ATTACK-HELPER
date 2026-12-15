@@ -142,7 +142,7 @@ else if (loader_state == "create_buttons")
     {
         var col = create_index div buttons_per_column;
         var row = create_index mod buttons_per_column;
-
+		
         var bx = button_start_x + col * (button_w + button_gap_x);
         var by = button_start_y + row * (button_h + button_gap_y);
 

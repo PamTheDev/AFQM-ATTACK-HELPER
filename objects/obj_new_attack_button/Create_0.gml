@@ -17,6 +17,8 @@ window_h = 560;
 header_h = 64;
 footer_h = 76;
 
+button_w = 230;
+
 window_x = 0;
 window_y = 0;
 name_x = 0;
