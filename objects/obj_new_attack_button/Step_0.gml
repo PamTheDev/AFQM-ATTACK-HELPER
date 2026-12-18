@@ -2,6 +2,35 @@ visible = !global.loading_sprite_buttons;
 
 if (!window_open)
 {
+    // Only a click on the folder screen background clears the selection.
+    if (!visible || !mouse_check_button_pressed(mb_left) || global.context_click_consumed) exit;
+
+    var click_x = device_mouse_x_to_gui(0);
+    var click_y = device_mouse_y_to_gui(0);
+    if (point_in_rectangle(click_x, click_y, x, y, x + button_w, y + global.default_button_h)) exit;
+
+    var keep_selection = false;
+    with (obj_edit_button)
+    {
+        // The pending parser still needs the selected folder.
+        if (alarm[0] > 0 || point_in_rectangle(click_x, click_y, x, y, x + button_w, y + global.default_button_h))
+            keep_selection = true;
+    }
+    if (keep_selection) exit;
+
+    with (obj_sprite_folder_button)
+    {
+        if (point_in_rectangle(click_x, click_y, x, y, x + button_width, y + button_height))
+            keep_selection = true;
+    }
+    if (keep_selection) exit;
+
+    global.selected_sprite_folder_name = "";
+    global.selected_sprite_folder_path = undefined;
+    global.selected_gml_path = "";
+    global.selected_attack_gml_path = "";
+    global.selected_attack_name = "";
+    with (obj_sprite_folder_button) double_click_timer = 0;
     exit;
 }
 

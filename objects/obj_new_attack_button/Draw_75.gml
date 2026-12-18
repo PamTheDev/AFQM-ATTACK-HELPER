@@ -13,7 +13,7 @@ draw_set_valign(fa_middle);
 draw_set_color(c_white);
 draw_text(x + button_w * 0.5, y + global.default_button_h * 0.5, "New Attack");
 draw_set_halign(fa_left);
-draw_set_valign(fa_middle);
+draw_set_valign(fa_top);
 
 if (!window_open)
 {

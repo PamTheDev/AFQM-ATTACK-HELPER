@@ -1,4 +1,5 @@
 if (variable_global_exists("new_attack_window_open") && global.new_attack_window_open) exit;
+if (!can_edit_attack()) exit;
 
 show_debug_message("EDIT BUTTON CLICKED");
 

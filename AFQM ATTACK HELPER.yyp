@@ -469,6 +469,7 @@
     {"id":{"name":"scr_save_current_attack_json","path":"scripts/scr_save_current_attack_json/scr_save_current_attack_json.yy",},},
     {"id":{"name":"scr_save_last_mod_cache","path":"scripts/scr_save_last_mod_cache/scr_save_last_mod_cache.yy",},},
     {"id":{"name":"scr_sort_all_timeline_tracks","path":"scripts/scr_sort_all_timeline_tracks/scr_sort_all_timeline_tracks.yy",},},
+    {"id":{"name":"scr_sprite_folder_button_layout","path":"scripts/scr_sprite_folder_button_layout/scr_sprite_folder_button_layout.yy",},},
     {"id":{"name":"scr_start_sprite_folder_scan","path":"scripts/scr_start_sprite_folder_scan/scr_start_sprite_folder_scan.yy",},},
     {"id":{"name":"scr_starts_with","path":"scripts/scr_starts_with/scr_starts_with.yy",},},
     {"id":{"name":"scr_timeline_key_states_equal","path":"scripts/scr_timeline_key_states_equal/scr_timeline_key_states_equal.yy",},},

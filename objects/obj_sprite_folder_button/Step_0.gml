@@ -33,38 +33,35 @@ if (hovering && mouse_check_button_pressed(mb_right)) {
 }
 if (hovering && mouse_check_button_pressed(mb_left) && !global.context_click_consumed)
 {
-    // First click selects the folder.
+    if (instance_exists(obj_edit_button) && obj_edit_button.alarm[0] > 0) exit;
+
+    var double_clicked = double_click_timer > 0;
+    with (obj_sprite_folder_button) double_click_timer = 0;
+
+    // A second click can still edit even if the first click deselected this attack.
+    if (!double_clicked)
+    {
+        double_click_timer = double_click_max;
+        if (variable_global_exists("selected_attack_gml_path") && global.selected_attack_gml_path == related_gml_path)
+        {
+            global.selected_sprite_folder_name = "";
+            global.selected_sprite_folder_path = undefined;
+            global.selected_gml_path = "";
+            global.selected_attack_gml_path = "";
+            global.selected_attack_name = "";
+            exit;
+        }
+    }
+
     global.selected_sprite_folder_name = sprite_folder_name;
     global.selected_sprite_folder_path = sprite_folder_path;
     global.selected_gml_path = related_gml_path;
     global.selected_attack_gml_path = related_gml_path;
     global.selected_attack_name = attack_name;
 
-    show_debug_message("Selected sprite folder:");
-    show_debug_message(sprite_folder_name);
-
-    // Second click edits.
-    if (double_click_timer > 0)
+    if (double_clicked)
     {
-        double_click_timer = 0;
-
-var edit_button = instance_find(obj_edit_button, 0);
-
-if (edit_button != noone)
-{
-    with (edit_button)
-    {
-        event_user(0);
-    }
-}
-else
-{
-    show_message("Edit button was not found.");
-}
-    }
-    else
-    {
-        double_click_timer = double_click_max;
+        with (obj_edit_button) event_user(0);
     }
 }
 /* if (!sprite_loaded && sprite_folder_path != "" && sprite_folder_name != "")

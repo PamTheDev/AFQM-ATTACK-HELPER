@@ -92,10 +92,36 @@ function scr_get_attack_sprite_name(_gml_path)
 function scr_resolve_attack_sprite_folder(_gml_path, _name, _fallback)
 {
     var owner = scr_get_mod_root_from_path(filename_path(_gml_path));
-    var local = scr_find_mod_sprite(owner + "sprites/", _name);
-    if (local != "") return local;
-    var found = scr_find_mod_sprite(_fallback, _name);
-    return found != "" ? found : scr_normalize_folder_path(_fallback + _name);
+    var roots = [owner + "sprites/"];
+    if (string_lower(roots[0]) != string_lower(scr_normalize_folder_path(_fallback)))
+        array_push(roots, _fallback);
+
+    var candidates = [_name];
+    if (scr_get_mod_format(owner) == "UMT")
+    {
+        // UMT exports can use spr_<move>_<character> for spr_<character>_<move>.
+        // Use the declaration first so copied attacks can share the same frames.
+        var key = scr_get_attack_key_from_gml_path(_gml_path);
+        var stem = string_delete(_name, 1, 4);
+        var split = string_pos("_", stem);
+        if (split > 1)
+        {
+            var reversed = string_delete(stem, 1, split) + "_" + string_copy(stem, 1, split - 1);
+            if (reversed != key) array_push(candidates, "spr_" + reversed);
+        }
+        if (key != stem) array_push(candidates, "spr_" + key);
+        array_push(candidates, "sp_" + key);
+    }
+
+    for (var i = 0; i < array_length(candidates); i++)
+    {
+        for (var j = 0; j < array_length(roots); j++)
+        {
+            var found = scr_find_mod_sprite(roots[j], candidates[i]);
+            if (found != "") return found;
+        }
+    }
+    return scr_normalize_folder_path(_fallback + _name);
 }
 
 // Only convert loose images. Never turn existing numbered frame PNGs into sprites.

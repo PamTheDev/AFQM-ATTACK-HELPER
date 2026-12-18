@@ -1,6 +1,11 @@
 function scr_load_sprite_folder_frames(_folder_path, _sprite_folder_name)
 {
     _folder_path = scr_normalize_folder_path(_folder_path);
+    // Named PNGs follow the exported folder name, which can differ from anim_sprite.
+    var exported_name = scr_get_path_folder_name(_folder_path);
+    if (file_exists(_folder_path + exported_name + "_0.png") ||
+        file_exists(_folder_path + exported_name + "_1.png"))
+        _sprite_folder_name = exported_name;
 
     global.loaded_frame_sprites = [];
 

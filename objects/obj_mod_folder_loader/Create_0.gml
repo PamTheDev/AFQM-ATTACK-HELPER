@@ -43,13 +43,7 @@ create_index = 0;
 buttons_per_step = 8;
 
 // Layout
-button_start_x = 64;
-button_start_y = 56;
-button_w = 230;
-button_h = 40;
-button_gap_x = 8;
-button_gap_y = 8;
-buttons_per_column = 14;
+scr_sprite_folder_button_layout();
 
 done_timer = 30;
 
