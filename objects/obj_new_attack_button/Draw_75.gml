@@ -1,11 +1,19 @@
 var mx = device_mouse_x_to_gui(0);
 var my = device_mouse_y_to_gui(0);
 
+// New attack
+
 var button_hover = point_in_rectangle(mx, my, x, y, x + button_w, y + global.default_button_h);
 draw_set_color(button_hover ? make_color_rgb(76, 79, 90) : make_color_rgb(55, 58, 67));
 draw_roundrect(x, y, x + button_w, y + global.default_button_h, false);
 draw_set_color(make_color_rgb(104, 108, 121));
 draw_roundrect(x, y, x + button_w, y + global.default_button_h, true);
+draw_set_halign(fa_center);
+draw_set_valign(fa_middle);
+draw_set_color(c_white);
+draw_text(x + button_w * 0.5, y + global.default_button_h * 0.5, "New Attack");
+draw_set_halign(fa_left);
+draw_set_valign(fa_middle);
 
 if (!window_open)
 {
