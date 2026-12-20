@@ -1,4 +1,6 @@
 global.context_click_consumed = false;
+with (obj_background) handle_header_input();
+with (obj_editor_toolbar) handle_toolbar_input();
 if (mouse_check_button_pressed(mb_right) && instance_exists(obj_timeline)
     && !(variable_global_exists("phase_check_window_open") && global.phase_check_window_open)
     && !(variable_global_exists("new_attack_window_open") && global.new_attack_window_open))

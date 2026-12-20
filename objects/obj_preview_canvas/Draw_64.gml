@@ -266,8 +266,9 @@ draw_rectangle(canvas_x, canvas_y, canvas_x + canvas_w, canvas_y + canvas_h, tru
 // Info text outside the clipped canvas
 window_set_caption("Editing Attack: " + string(global.selected_sprite_folder_name))
 
+var _old_halign = draw_get_halign();
+var _old_valign = draw_get_valign();
 draw_set_color(c_white);
-draw_text(canvas_x, canvas_y - 48, global.selected_sprite_folder_name);
-draw_text(canvas_x, canvas_y - 28, "Timeline Frame: " + string(global.current_timeline_frame));
+//draw_text(canvas_x, canvas_y - 28, "Timeline Frame: " + string(global.current_timeline_frame));
 draw_text(canvas_x + 180, canvas_y - 28, "Animation Frame: " + string(anim_frame));
 draw_text(canvas_x + 380, canvas_y - 28, "Hitboxes: " + string(array_length(active_hitboxes)));

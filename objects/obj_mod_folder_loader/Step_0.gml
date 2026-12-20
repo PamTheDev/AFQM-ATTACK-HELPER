@@ -349,6 +349,7 @@ if (loader_state == "done")
 {
     load_progress = 1;
     global.loading_sprite_buttons = false;
+    scr_header_resume_recent_attack();
 
     done_timer -= 1;
 

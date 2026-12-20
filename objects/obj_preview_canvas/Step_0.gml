@@ -114,6 +114,8 @@ if (keyboard_check(vk_control) && keyboard_check_pressed(ord("Z")) && global.hit
 
 if (mouse_over_canvas && mouse_check_button_pressed(mb_right))
 {
+    scr_clear_text_input_focus();
+    var found_hitbox = false;
     var active = scr_get_active_hitboxes(global.timeline, global.current_timeline_frame);
     for (var i = array_length(active) - 1; i >= 0; i--)
     {
@@ -131,9 +133,21 @@ if (mouse_over_canvas && mouse_check_button_pressed(mb_right))
             array_push(children, scr_context_menu_input(types[t], 1, scr_context_type_action(hb, types[t], false)));
         var entry = scr_context_menu_input("Change type >", 1, function() {});
         entry.children = children;
-        scr_context_menu_set_definition({ key: "preview_hitbox", inputs: [entry] });
+        scr_context_menu_set_definition({ key: "preview_hitbox", inputs: [
+            entry, scr_context_delete_key_input("Delete Hitbox", global.selected_hitbox_key)
+        ] });
         scr_context_menu_open("preview_hitbox", id);
+        found_hitbox = true;
         break;
+    }
+    if (!found_hitbox)
+    {
+        var inputs = scr_context_canvas_key_inputs(global.timeline, global.current_timeline_frame);
+        if (array_length(inputs) > 0)
+        {
+            scr_context_menu_set_definition({ key: "preview_keys", inputs: inputs });
+            scr_context_menu_open("preview_keys", id);
+        }
     }
     exit;
 }

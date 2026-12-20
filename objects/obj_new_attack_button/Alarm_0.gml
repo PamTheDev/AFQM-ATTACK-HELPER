@@ -44,6 +44,7 @@ if (file_exists(global.pending_json_path))
     global.parser_waiting = false;
     parser_check_attempts = 0;
 
+    scr_header_remember_attack();
     room_goto(main_app);
 }
 else

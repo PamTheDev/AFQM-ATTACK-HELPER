@@ -80,6 +80,7 @@ function scr_add_hitbox_at_playhead(_timeline, _x, _y, _xScale, _yScale, _type)
         global.current_timeline_frame = 0;
     }
 
+    var undo_before = scr_context_capture_timeline();
     scr_timeline_ensure_phases(_timeline);
 
     var key_start = max(0, round(global.current_timeline_frame));
@@ -166,16 +167,8 @@ function scr_add_hitbox_at_playhead(_timeline, _x, _y, _xScale, _yScale, _type)
         global.selected_hitbox_key_index = -1;
     }
 
-    // Optional undo entry.
-    if (variable_global_exists("undo_history"))
-    {
-        global.redo_history = [];
-        array_push(global.undo_history, {
-            type: "hitbox_key_added",
-            key: new_key,
-            track_index: track_index
-        });
-    }
+    // Includes an automatically created hitbox track in the same undo step.
+    scr_context_record_edit(undo_before);
 
     // Save JSON if your save scripts exist.
     mark_attack_json_dirty();
@@ -241,6 +234,7 @@ function scr_add_animation_frame_at_playhead(_timeline, _animation_frame)
         global.current_timeline_frame = 0;
     }
 
+    var undo_before = scr_context_capture_timeline();
     scr_timeline_ensure_phases(_timeline);
 
     var key_start = max(0, round(global.current_timeline_frame));
@@ -268,6 +262,8 @@ function scr_add_animation_frame_at_playhead(_timeline, _animation_frame)
 
         if (key.start == key_start)
         {
+            if (key.animation_frame == _animation_frame && key.duration == 1)
+                return { track_index: track_index, key_index: k, key: key, updated_existing: true };
             key.animation_frame = _animation_frame;
             key.duration = 1;
             key.phase_index = scr_timeline_get_phase_index_at_frame(_timeline, key_start);
@@ -278,6 +274,7 @@ function scr_add_animation_frame_at_playhead(_timeline, _animation_frame)
             scr_recalculate_timeline_total_frames(_timeline);
             scr_timeline_refresh_phase_indices(_timeline);
 
+            scr_context_record_edit(undo_before);
             mark_attack_json_dirty();
             scr_save_current_attack_json();
 
@@ -319,6 +316,7 @@ function scr_add_animation_frame_at_playhead(_timeline, _animation_frame)
         }
     }
 
+    scr_context_record_edit(undo_before);
     mark_attack_json_dirty();
     scr_save_current_attack_json();
 

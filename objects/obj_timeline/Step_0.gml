@@ -105,29 +105,45 @@ if (mouse_over_timeline && mouse_check_button_pressed(mb_right))
                     if (key_view.visible && frame >= key_view.start && frame < key_view.start + key_view.width)
                     { context_key = track.keys[k]; selected_track = context_track; selected_key = k; break; }
                 }
-            if (!is_undefined(context_key) && (track.type == "flag" || track.type == "hitbox"))
+            if (!is_undefined(context_key) && (track.type == "flag" || track.type == "hitbox" || track.type == "animation"))
             {
                 var types = [];
+                var inputs = [];
+                var delete_label = "Delete Frame";
                 if (track.type == "flag")
                 {
+                    delete_label = "Delete Flag";
                     scr_select_flag_key_by_reference(timeline, context_key);
                     scr_show_only_text_input_group("flag");
                     var definitions = scr_get_flag_type_definitions();
                     for (var i = 0; i < array_length(definitions); i++)
                         array_push(types, scr_context_menu_input(definitions[i].label, 1, scr_context_type_action(context_key.flag, definitions[i].key, true)));
                 }
-                else
+                else if (track.type == "hitbox")
                 {
+                    delete_label = "Delete Hitbox";
                     scr_select_hitbox_key(timeline, context_track, selected_key);
                     scr_show_only_text_input_group("hitbox");
                     var functions = scr_get_hitbox_function_list();
                     for (var i = 0; i < array_length(functions); i++)
                         array_push(types, scr_context_menu_input(functions[i], 1, scr_context_type_action(context_key.hitbox, functions[i], false)));
                 }
-                var entry = scr_context_menu_input("Change type >", 1, function() {});
-                entry.children = types;
-                scr_context_menu_set_definition({ key: "key_type", inputs: [entry] });
-                scr_context_menu_open("key_type", id);
+                else
+                {
+                    scr_clear_hitbox_selection();
+                    scr_clear_flag_selection();
+                    scr_select_animation_key(timeline, context_track, selected_key);
+                    scr_show_only_text_input_group("frame");
+                }
+                if (array_length(types) > 0)
+                {
+                    var entry = scr_context_menu_input("Change type >", 1, function() {});
+                    entry.children = types;
+                    array_push(inputs, entry);
+                }
+                array_push(inputs, scr_context_delete_key_input(delete_label, context_key));
+                scr_context_menu_set_definition({ key: "timeline_key", inputs: inputs });
+                scr_context_menu_open("timeline_key", id);
             }
             else scr_context_menu_open("layer", id);
         }

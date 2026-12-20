@@ -28,6 +28,7 @@ for (var i = 0; i < array_length(menu_rows); i++)
     if (!point_in_rectangle(mx, my, row.x, row.y, row.x + menu_w, row.y + menu_h)) continue;
     if (variable_struct_exists(row.input, "children"))
     {
+        if (!scr_context_menu_input_enabled(row.input)) exit;
         global.context_submenu = row.index;
         exit;
     }

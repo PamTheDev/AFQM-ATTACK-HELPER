@@ -5,7 +5,8 @@
 canvas_x = ref_preview_canvas.x;
 canvas_y = ref_preview_canvas.y;
 canvas_w = 750;
-canvas_h = 400;
+// Keep the existing controls above the timeline clear after adding the toolbar.
+canvas_h = room == main_app ? min(400, max(1, ref_timeline.y - canvas_y - 64)) : 400;
 
 // Character origin in the preview canvas
 preview_origin_x = canvas_x + canvas_w * 0.5;

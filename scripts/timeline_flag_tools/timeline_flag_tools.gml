@@ -520,6 +520,7 @@ function scr_add_flag_at_playhead(_timeline, _code = "")
         global.current_timeline_frame = 0;
     }
 
+    var undo_before = scr_context_capture_timeline();
     scr_timeline_ensure_phases(_timeline);
 
     var key_start = max(0, round(global.current_timeline_frame));
@@ -561,6 +562,7 @@ function scr_add_flag_at_playhead(_timeline, _code = "")
     scr_show_only_text_input_group("flag");
     scr_refresh_text_input_group("flag");
 
+    scr_context_record_edit(undo_before);
     mark_attack_json_dirty();
     scr_save_current_attack_json();
 

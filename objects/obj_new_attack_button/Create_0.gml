@@ -14,7 +14,7 @@ status_is_error = false;
 
 window_w = 820;
 window_h = 560;
-header_h = 64;
+header_h = 36;
 footer_h = 76;
 
 button_w = 230;

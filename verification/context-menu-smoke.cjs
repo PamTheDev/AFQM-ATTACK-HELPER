@@ -36,6 +36,7 @@ buffer_fixed: 0, buffer_text: 0, noone: -1,
 "scr_recalculate_timeline_total_frames":()=>{},
 "scr_clear_hitbox_selection":()=>{},
 "scr_clear_animation_selection":()=>{},
+"scr_clear_flag_selection":()=>{},
 "scr_show_only_text_input_group":()=>{},
 "scr_save_current_attack_json":()=>{},
 "mark_attack_json_dirty":()=>{},
@@ -133,6 +134,127 @@ vm.runInContext('(function(){' + menuStep + '})()', sandbox);
 assert.equal(sandbox.chosen, true);
 assert.equal(sandbox.global.context_active, false);
 
+// Header clicks are routed in Begin Step, so they cannot dismiss the new menu
+// or clear the folder selection underneath it on the opening frame.
+Object.assign(sandbox, {
+window_get_width: () => 800, window_get_height: () => 600,
+string_length: s => s.length, scr_clear_text_input_focus: () => {},
+obj_timeline: 2, visible: true,
+scr_get_last_mod_cache_path: () => '/cache/last_mod_cache.json',
+filename_path: p => p.slice(0, p.lastIndexOf('/') + 1),
+file_exists: () => false,
+scr_get_path_folder_name: p => p.split('/').filter(Boolean).at(-1),
+mouse_check_button_pressed: button => button === sandbox.mb_left && sandbox.click
+});
+vm.runInContext(transform(source('objects/obj_background/Create_0.gml')), sandbox);
+const menuBeginStep = transform(source('objects/obj_context_menu/Step_1.gml'))
+    .replace('with (obj_background) handle_header_input();', 'handle_header_input();')
+    .replace('with (obj_editor_toolbar) handle_toolbar_input();', '')
+    .replace(/\bexit;/g, 'return;');
+const beginMenu = () => vm.runInContext('(function(){' + menuBeginStep + '})()', sandbox);
+const stepMenu = () => vm.runInContext('(function(){' + menuStep + '})()', sandbox);
+sandbox.mx = 10; sandbox.my = 18; sandbox.click = true;
+beginMenu();
+assert.equal(sandbox.global.context_menu, 'header_file');
+assert.equal(sandbox.global.context_x, 5);
+assert.equal(sandbox.global.context_y, sandbox.header_h);
+assert.equal(sandbox.global.context_click_consumed, true);
+stepMenu();
+assert.equal(sandbox.global.context_active, true);
+sandbox.mx = 75;
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_menu, 'header_edit');
+assert.deepEqual(Array.from(sandbox.global.context_items, item => item.label), ['Undo', 'Redo', 'Help']);
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_active, false);
+assert.equal(sandbox.global.context_click_consumed, true);
+sandbox.global.new_attack_window_open = true;
+sandbox.mx = 10;
+beginMenu();
+assert.equal(sandbox.global.context_active, false);
+sandbox.global.new_attack_window_open = false;
+sandbox.mx = 160;
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_menu, 'header_tools');
+assert.deepEqual(Array.from(sandbox.global.context_items, item => item.label),
+    ['Create Character Data', 'Create Passive', 'Create HUD Element', 'Sound Browser', 'Image Browser']);
+assert(sandbox.global.context_items.every(item => !sandbox.scr_context_menu_input_enabled(item)));
+sandbox.mx = sandbox.global.context_x + 10;
+sandbox.my = sandbox.global.context_y + 10;
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_active, true); // Disabled actions cannot execute.
+sandbox.mx = 240; sandbox.my = 18;
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_menu, 'header_references');
+assert.deepEqual(Array.from(sandbox.global.context_items, item => item.label), ['AFQM Characters', 'Help']);
+assert(sandbox.global.context_items.every(item => !sandbox.scr_context_menu_input_enabled(item)));
+sandbox.global.timeline = undefined;
+sandbox.mx = 75; sandbox.my = 18;
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_items.length, 3);
+assert(sandbox.global.context_items.every(item => !sandbox.scr_context_menu_input_enabled(item)));
+// Ordinary context-menu dismissal still consumes the click.
+sandbox.mx = 700; sandbox.my = 500;
+beginMenu(); stepMenu();
+assert.equal(sandbox.global.context_active, false);
+assert.equal(sandbox.global.context_click_consumed, true);
+
+// Recent attacks persist, deduplicate, retain their callback context and reopen
+// through the existing mod scanner and editor workflow.
+let recentFile = '';
+Object.assign(sandbox, {
+file_text_open_write: () => 1,
+file_text_write_string: (_, text) => { recentFile = text; },
+file_text_close: () => {},
+scr_load_json_file: () => JSON.parse(recentFile),
+directory_exists: () => true,
+file_exists: () => true,
+room_goto: room => { sandbox.nextRoom = room; },
+rm_spr_folders: 3,
+obj_edit_button: { event_user: () => { sandbox.recentOpened = true; } },
+method_get_self: f => f.owner,
+method: (owner, fn) => {
+    const bound = (...args) => {
+        const saved = {};
+        for (const key of Object.keys(owner)) { saved[key] = sandbox[key]; sandbox[key] = owner[key]; }
+        try { return fn(...args); }
+        finally { for (const key of Object.keys(owner)) sandbox[key] = saved[key]; }
+    };
+    bound.owner = owner;
+    return bound;
+}
+});
+Object.assign(sandbox.global, {
+mod_root: '/mods/test/', selected_attack_name: 'jab',
+selected_sprite_folder_name: 'spr_jab', selected_sprite_folder_path: '/mods/test/sprites/spr_jab/',
+selected_attack_gml_path: '/mods/test/scripts/jab.gml'
+});
+sandbox.scr_header_remember_attack();
+sandbox.scr_header_remember_attack();
+assert.equal(sandbox.global.recent_attacks.length, 1);
+delete sandbox.global.recent_attacks;
+sandbox.scr_header_recent_attacks_init();
+assert.equal(sandbox.global.recent_attacks[0].name, 'jab');
+sandbox.mx = 10; sandbox.my = 18;
+beginMenu(); stepMenu();
+assert.deepEqual(Array.from(sandbox.global.context_items, item => item.label),
+    ['New mod', 'Open mod folder', 'Recent Attacks >', 'Preferences', 'Exit']);
+assert.equal(sandbox.scr_context_menu_input_enabled(sandbox.global.context_items[0]), false);
+assert.equal(sandbox.scr_context_menu_input_enabled(sandbox.global.context_items[3]), false);
+assert.equal(sandbox.menu_rows[3].separator, true);
+assert.equal(sandbox.menu_rows[4].separator, true);
+const recent = sandbox.global.context_items[2].children[0];
+assert.equal(sandbox.scr_context_menu_input_enabled(recent), true);
+sandbox.file_exists = () => false;
+assert.equal(sandbox.scr_context_menu_input_enabled(recent), false);
+sandbox.file_exists = () => true;
+recent.function();
+assert.equal(sandbox.nextRoom, 3);
+assert.equal(sandbox.global.header_pending_recent_attack.name, 'jab');
+sandbox.scr_header_resume_recent_attack();
+assert.equal(sandbox.recentOpened, true);
+assert.equal(sandbox.global.header_pending_recent_attack, undefined);
+
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'afqm-context-'));
 try {
 const jsonPath = path.join(temp, 'fixture.json'), gmlPath = path.join(temp, 'fixture.gml'), parsedPath = path.join(temp, 'parsed.json');
@@ -152,4 +274,4 @@ assert.equal(external.phases[1].lasts, '6');
 for (const name of fs.readdirSync(temp)) fs.unlinkSync(path.join(temp, name));
 fs.rmdirSync(temp);
 }
-console.log('Passed: extension timing, persistence, undo/redo, submenu hit areas, converter roundtrip, and external edits.');
+console.log('Passed: extension timing, persistence, undo/redo, submenu hit areas, header menu routing and actions, converter roundtrip, and external edits.');
