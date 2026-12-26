@@ -1,3 +1,11 @@
+window_w = 820;
+window_h = 560;
+header_h = 36;
+footer_h = 76;
+
+window_x = 0;
+window_y = 0;
+
 folders_list = {};
 
 var _sounds_root = working_directory + "sounds/";
